@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jewellery Retail Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ 
+    <style>
+        :root { --primary: #0f172a; --secondary: #334155; --accent: #d97706; --silver: #64748b; --success: #15803d; --danger: #b91c1c; --bg: #f1f5f9; --card-bg: #ffffff; --border: #e2e8f0; --whatsapp: #25D366; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; padding: 0; color: var(--secondary); padding-top: 70px; }
+        
+        .navbar { position: fixed; top: 0; left: 0; width: 100%; height: 65px; background: var(--card-bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-sizing: border-box; z-index: 1000; }
+        .nav-logo { font-size: 20px; font-weight: 700; color: var(--primary); }
+        .live-clock { font-size: 14px; font-weight: 600; color: var(--accent); background: #fffbeb; padding: 5px 12px; border-radius: 20px; border: 1px solid #fcd34d; }
+        .three-dot-btn { background: none; border: none; font-size: 24px; cursor: pointer; padding: 0 10px; color: var(--secondary); }
+        .dropdown-menu { display: none; position: absolute; right: 10px; top: 60px; background: white; width: 200px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); flex-direction: column; border: 1px solid var(--border); overflow: hidden; }
+        .dropdown-menu.show { display: flex; }
+        .dropdown-menu button { padding: 12px; border: none; background: white; text-align: left; border-bottom: 1px solid #eee; cursor: pointer; font-size: 14px;}
+        .dropdown-menu button:hover { background: #f8fafc; color: var(--accent); }
+ 
+        .container { max-width: 900px; margin: 20px auto; padding: 0 15px; padding-bottom: 100px; }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+ 
+        .card { background: var(--card-bg); border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); }
+        .section-header { margin-bottom: 15px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        h2 { margin: 0; color: var(--primary); font-size: 1.1rem; font-weight: 700; }
+ 
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 5px; text-transform: uppercase; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #f8fafc; box-sizing: border-box;}
+        
+        .table-wrapper { overflow-x: auto; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; }
+        th { background: #f8fafc; padding: 10px; text-align: center; font-size: 12px; color: #475569; font-weight: 700; }
+        td { padding: 8px; border-bottom: 1px solid var(--border); text-align: center; }
+        td input, td select { width: 100%; padding: 8px; border: 1px solid #e2e8f0; border-radius: 4px; box-sizing: border-box; text-align: center; text-align-last: center; }
+        
+        .inp-type { font-weight: bold; }
+        .type-gold { color: #d97706; }
+        .type-silver { color: #64748b; }
+        .type-custom { color: #3b82f6; }
+        .inp-amt-manual { background: #eff6ff !important; border: 1px solid #3b82f6 !important; font-weight: bold; color: #1e3a8a !important; }
+ 
+        .btn { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+        .btn-add { background: #f1f5f9; color: var(--primary); width: 100%; border: 1px dashed #cbd5e1; transition: 0.2s;}
+        .btn-add:hover { background: #e2e8f0; }
+        .btn-del { background: #fee2e2; color: #ef4444; padding: 5px 10px; }
+ 
+        .settle-box { background: #fffbeb; padding: 15px; border-radius: 8px; border: 1px solid #fcd34d; }
+        .settle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .big-total { font-size: 20px; font-weight: 800; color: var(--primary); }
+ 
+        .kaccha-box { background: #fdf2f8; border: 1px dashed #ec4899; padding: 10px; border-radius: 6px; margin-bottom: 15px; }
+        .kaccha-control { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; cursor: pointer; color: #be185d; font-weight: 600;}
+        
+        .rate-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .rate-inp-label { font-size: 10px; font-weight: bold; text-transform: uppercase; margin-bottom: 3px; display: block;}
+ 
+        .history-card { background: white; border: 1px solid #eee; padding: 15px; margin-bottom: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .h-info strong { color: var(--primary); font-size: 15px; }
+        .h-info span { font-size: 12px; color: #777; }
+        .h-actions { display: flex; gap: 8px; align-items: center;}
+        .btn-icon { padding: 8px 12px; border-radius: 6px; font-size: 14px; cursor: pointer; border: none; display: flex; justify-content: center; align-items: center;}
+        .btn-edit { background: var(--secondary); color: white; }
+        .btn-trash { background: var(--danger); color: white; }
+        
+        /* WHATSAPP STYLES */
+        .btn-wa-solid { background: #dcfce7; color: #166534; border: 1px solid #86efac; transition: 0.2s;}
+        .btn-wa-solid:hover { background: #25D366; color: white; border-color:#25D366; }
+ 
+        /* DASHBOARD STYLES */
+        .dashboard-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .dash-card { background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02); text-align: center; }
+        .dash-card h3 { margin: 0 0 10px 0; color: var(--silver); font-size: 13px; text-transform: uppercase; }
+        .dash-card .value { font-size: 26px; font-weight: 800; color: var(--primary); }
+        .dash-card.danger { background: #fef2f2; border-color: #fecaca; }
+        .dash-card.danger .value { color: var(--danger); }
+        
+        .due-list { display: flex; flex-direction: column; gap: 10px; margin-top: 15px;}
+        .due-item { background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--danger); }
+        .due-info h4 { margin: 0 0 5px 0; font-size: 15px; color: var(--primary); }
+        .due-info p { margin: 0; font-size: 12px; color: var(--silver); }
+        .due-amt { text-align: right; }
+        .due-amt .amt { font-size: 16px; font-weight: bold; color: var(--danger); }
+        .due-amt .days { font-size: 11px; font-weight: 600; color: #b91c1c; background: #fee2e2; padding: 3px 8px; border-radius: 12px; margin-top: 5px; display: inline-block;}
+ 
+        /* LOADING OVERLAY */
+        .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 3000; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; color: var(--primary); }
+        .loading-overlay.active { display: flex; }
+ 
+        .action-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: white; padding: 15px 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); display: flex; gap: 10px; box-sizing: border-box; z-index: 900; }
+        .btn-primary { background: var(--primary); color: white; flex: 2; font-size: 15px; }
+        .btn-copy { background: #f1f5f9; color: var(--primary); flex: 1; border: 1px solid #cbd5e1; }
+ 
+        /* PRINT STYLES */
+        #print-area, #receipt-print-area { position: fixed; top: -10000px; left: 0; background: white; color: #000; font-family: 'Times New Roman', serif; padding: 15mm; box-sizing: border-box; display:flex; flex-direction: column; justify-content: space-between; }
+        #print-area { width: 210mm; min-height: 297mm; }
+        #receipt-print-area { width: 148mm; min-height: 210mm; } 
+        .p-content { flex: 1; }
+        .p-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+        .p-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+        .p-table th { border: 1px solid #000; padding: 6px; background: #f0f0f0; font-weight: bold; text-align: center; }
+        .p-table td { border: 1px solid #000; padding: 6px; vertical-align: middle; }
+        .col-sr { width: 5%; text-align: center; }
+        .col-type { width: 10%; text-align: center; font-weight: bold; }
+        .col-desc { width: 50%; text-align: center; } 
+        .col-wt { width: 15%; text-align: center; }
+        .col-amt { width: 20%; text-align: center; font-weight: bold; }
+        .p-totals-table { width: 50%; border-collapse: collapse; font-size: 14px; margin-left: auto; }
+        .p-totals-table td { padding: 4px; text-align: right; }
+        .p-val-box { border: 1px solid #000; font-weight: bold; padding: 2px 5px; display: inline-block; width: 100px; }
+ 
+        /* REMINDER MODAL STYLES */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); z-index: 2000; justify-content: center; align-items: flex-end; }
+        .modal-overlay.show { display: flex; }
+        .reminder-modal { background: white; width: 100%; max-width: 600px; max-height: 88vh; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); animation: slideUp 0.3s ease; overflow: hidden; }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .reminder-header { padding: 20px 20px 15px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .reminder-header h2 { margin: 0; font-size: 17px; color: var(--primary); }
+        .reminder-header .total-badge { background: #fef2f2; color: var(--danger); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #fecaca; }
+        .reminder-close { background: #f1f5f9; border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--secondary); }
+        .reminder-body { overflow-y: auto; padding: 15px; flex: 1; }
+        .reminder-item { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-left: 4px solid var(--danger); transition: box-shadow 0.2s; }
+        .reminder-customer { flex: 1; min-width: 0; }
+        .reminder-customer .r-name { font-size: 15px; font-weight: 700; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .reminder-customer .r-phone { font-size: 12px; color: var(--silver); margin: 3px 0; }
+        .reminder-customer .r-inv { font-size: 11px; color: #94a3b8; }
+        .reminder-right { text-align: right; flex-shrink: 0; }
+        .reminder-right .r-amt { font-size: 16px; font-weight: 800; color: var(--danger); }
+        .reminder-right .r-days { font-size: 11px; color: #b91c1c; background: #fee2e2; padding: 3px 7px; border-radius: 10px; display: inline-block; margin-bottom: 8px; }
+        .btn-send-reminder { background: #25D366; color: white; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; transition: background 0.2s; margin-top: 6px; }
+        .btn-send-reminder:hover { background: #1ebe5a; }
+        .btn-send-reminder.no-phone { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+        .reminder-empty { text-align: center; padding: 40px 20px; color: #15803d; background: #f0fdf4; border-radius: 12px; border: 1px solid #bbf7d0; }
+        .reminder-footer { padding: 12px 15px; border-top: 1px solid var(--border); flex-shrink: 0; background: #f8fafc; }
+        .btn-send-all { background: #25D366; color: white; border: none; border-radius: 10px; padding: 13px; width: 100%; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; }
+        .btn-send-all:hover { background: #1ebe5a; }
+        .btn-send-all:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        /* ADVANCE & LEDGER NEW STYLES */
+        .timeline-item { padding: 15px; margin-bottom: 15px; position: relative; border: 1px solid var(--border); border-radius: 10px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .tl-date { font-size: 12px; color: var(--secondary); font-weight: 600;}
+        .tl-title { font-size: 15px; font-weight: bold; color: var(--primary); margin: 3px 0; }
+        .tl-desc { font-size: 13px; color: var(--secondary); line-height: 1.4; }
+        .tl-amt { font-size: 16px; font-weight: 800; }
+        .tl-amt.green { color: var(--success); }
+        .tl-amt.red { color: var(--danger); }
+        .tl-amt.neutral { color: var(--secondary); }
+        .badge-pill { padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+        .action-btns-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; border-top: 1px dashed var(--border); padding-top: 10px; }
+        
+        .ledger-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 15px; }
+        .l-sum-card { background: white; border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center; }
+        .l-sum-card span { display: block; font-size: 11px; color: var(--silver); text-transform: uppercase; font-weight: bold; margin-bottom: 4px; }
+        .l-sum-card strong { font-size: 18px; color: var(--primary); }
+ 
+        /* AUTH OVERLAY STYLES */
+        .auth-overlay { display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9999; justify-content: center; align-items: center; flex-direction: column; }
+        .auth-box { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 350px; text-align: center; border: 1px solid var(--border); }
+        .auth-box h1 { margin-top: 0; color: var(--primary); font-size: 20px; }
+        .auth-box p { color: var(--silver); font-size: 13px; margin-bottom: 20px; }
+        .auth-box input { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 16px; margin-bottom: 15px; box-sizing: border-box; text-align: center; letter-spacing: 2px; }
+        .auth-box button { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+
+        @media(max-width: 600px) { 
+            .form-grid { grid-template-columns: 1fr; } 
+            .live-clock span { display: none; }
+            .history-card { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .h-actions { width: 100%; justify-content: flex-end; }
+            .dashboard-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="authOverlay" class="auth-overlay">
+        <div class="auth-box">
+            <h1>🔒 Restricted Access</h1>
+            <p>Please enter your verification key to access the application data.</p>
+            <input type="password" id="verifyKeyInput" placeholder="Enter Key">
+            <button onclick="verifyAccess()">Verify & Sync Data</button>
+            <div id="authErrorMsg" style="color:red; font-size:12px; margin-top:10px; display:none;">Invalid Verification Code!</div>
+        </div>
+    </div>
+ 
+    <nav class="navbar">
+        <div class="nav-logo">💎 Retail Pro</div>
+        <div class="live-clock" id="clockDisplay"><span>📅 --/--/----</span> <span>⏰ --:--</span></div>
+        <div>
+            <button class="three-dot-btn" onclick="toggleMenu()">&#8942;</button>
+            <div class="dropdown-menu" id="mainMenu">
+                <button onclick="switchView('dashboard')">📈 Overview</button>
+                <button onclick="switchView('home')">🏠 New Bill</button>
+                <button onclick="openAdvanceModal()" style="color:#15803d; font-weight:700; border-top: 1px solid #eee; background: #f0fdf4;">💰 Collect Advance</button>
+                <button onclick="switchView('history')">📊 Bill History</button>
+                <button onclick="switchView('ledger')">📖 Customer Ledger</button>
+                <button onclick="switchView('settings')">⚙️ Settings</button>
+                <button onclick="openReminderModal()" style="color:#d97706; font-weight:700; border-top: 1px solid #eee;">🔔 Reminders</button>
+                <button onclick="resetForm()" style="color:red; border-top: 1px solid #eee;">✨ Clear Form</button>
+                <button onclick="logoutDevice()" style="color:white; background:var(--danger); border-top: 1px solid #eee;">🔒 Logout/Clear Screen</button>
+            </div>
+        </div>
+    </nav>
+ 
+    <div class="container">
+        <div id="view-dashboard" class="view-section">
+            <div class="card">
+                <div class="section-header"><h2>📊 Business Overview</h2></div>
+                <div class="dashboard-cards">
+                    <div class="dash-card">
+                        <h3>Total Invoices</h3>
+                        <div class="value" id="dashTotalBills">0</div>
+                    </div>
+                    <div class="dash-card danger">
+                        <h3>Total Pending Due</h3>
+                        <div class="value" id="dashTotalDue">₹ 0</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px; color: var(--primary); font-size: 16px; border-bottom: 2px solid #eee; padding-bottom: 8px;">⚠️ Pending Payments (Udhaari)</h3>
+                <div class="due-list" id="dashDueList"></div>
+            </div>
+        </div>
+ 
+        <div id="view-home" class="view-section active">
+            <div class="card">
+                <div class="section-header"><h2>Customer Details</h2></div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Inv No.</label><input type="text" id="invoiceNo" readonly style="background:#e2e8f0;"></div>
+                    <div class="form-group"><label>Date</label><input type="date" id="billDate"></div>
+                    <div class="form-group full-width"><label>Customer Name *</label><input type="text" id="custName" placeholder="Enter Name (Required)" oninput="checkAdvanceBalance()"></div>
+                    <div class="form-group"><label>Mobile</label><input type="number" id="custMobile" placeholder="Without +91" oninput="checkAdvanceBalance()"></div>
+                    <div class="form-group"><label>City</label><input type="text" id="custAddr"></div>
+                </div>
+            </div>
+ 
+            <div class="card">
+                <div class="section-header"><h2 style="color:var(--success)">New Items (Sale)</h2></div>
+                <div class="table-wrapper">
+                    <table id="saleTable">
+                        <thead><tr><th width="10%">Type</th><th width="30%">Item</th><th width="15%">Wt (g)</th><th width="10%">Purity%</th><th width="15%">Fine</th><th width="15%">Amount</th><th width="5%"></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-add" onclick="addRow('saleTable')" style="flex:1">+ Add Item</button>
+                    <button class="btn btn-add" onclick="addCustomRow('saleTable')" style="flex:1; border-color: #3b82f6; color: #3b82f6; background: #eff6ff;">➕ Add Custom Item</button>
+                </div>
+            </div>
+ 
+            <div class="card">
+                <div class="section-header"><h2 style="color:var(--danger)">Old Gold (Jama)</h2></div>
+                <div class="table-wrapper">
+                    <table id="jamaTable">
+                        <thead><tr><th width="10%">Type</th><th width="30%">Item</th><th width="15%">Wt (g)</th><th width="10%">Purity%</th><th width="15%">Fine</th><th width="15%">Amount</th><th width="5%"></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-add" onclick="addRow('jamaTable')">+ Add Jama</button>
+            </div>
+ 
+            <div class="card">
+                <div class="section-header"><h2>Settlement</h2></div>
+                
+                <div class="kaccha-box">
+                    <label class="kaccha-control"><input type="checkbox" id="useKaccha" onchange="toggleKaccha()"><span>Kaccha Gold Mode (Calc Old Gold at Diff Rate)</span></label>
+                    <label class="kaccha-control"><input type="checkbox" id="useKacchaSilver" onchange="toggleKaccha()"><span>Kaccha Silver Mode (Calc Old Silver at Diff Rate)</span></label>
+                    <div id="kacchaInputs" style="display:none; margin-top:10px;">
+                        <label class="rate-inp-label" style="color:#b91c1c;">Kaccha Gold Rate (10g)</label>
+                        <input type="number" id="kacchaRate" placeholder="Enter Gold Kaccha Rate" style="border-color:#ec4899; color:#b91c1c; font-weight:bold; margin-bottom: 10px;" oninput="calcAll()">
+                        <label class="rate-inp-label" style="color:#64748b;">Kaccha Silver Rate (1 Kg)</label>
+                        <input type="number" id="kacchaSilverRate" placeholder="Enter Silver Kaccha Rate (Kg)" style="border-color:#94a3b8; color:#64748b; font-weight:bold;" oninput="calcAll()">
+                    </div>
+                </div>
+ 
+                <div class="settle-box">
+                    <div class="rate-group">
+                        <div><span class="rate-inp-label" style="color:#d97706;">Display Gold Rate (10g)</span><input type="number" id="todaysRate" placeholder="Gold Rate (10g)" oninput="calcAll()"></div>
+                        <div><span class="rate-inp-label" style="color:#64748b;">Display Silver Rate (1 Kg)</span><input type="number" id="silverRate" placeholder="Silver Rate (Kg)" oninput="calcAll()"></div>
+                    </div>
+                    <div class="settle-row"><span>Net Fine Wt (Shop Only):</span><strong id="valNetFine">0.000 g</strong></div>
+                    <div class="settle-row" style="border-top:1px dashed #d97706; padding-top:10px;"><span>Grand Total:</span><span class="big-total" id="valFinalAmt">₹ 0</span></div>
+                    <div id="advanceUseContainer" style="display:none; margin-bottom: 10px; padding: 10px; background: #f0fdf4; border: 1px dashed #bbf7d0; border-radius: 6px;">
+                        <label style="display:flex; align-items:center; gap:8px; font-weight:bold; color:#166534; font-size:13px; cursor:pointer;">
+                            <input type="checkbox" id="useAdvanceCb" onchange="calcAll()"> Use Advance Balance (Available: ₹<span id="availAdvTxt">0</span>)
+                        </label>
+                        <div id="advInputRow" style="display:none; margin-top:8px;">
+                            <input type="number" id="useAdvanceAmt" placeholder="Enter amount to use" style="width:100%; padding:8px; border:1px solid #86efac; border-radius:4px; box-sizing: border-box;" oninput="calcAll()">
+                        </div>
+                    </div>
+                    <div class="settle-row"><span>Cash Paid:</span><input type="number" id="cashPaid" placeholder="0" oninput="calcAll()" style="color:green;"></div>
+                    <div class="settle-row"><span>Balance Due:</span><strong id="valBalance" style="font-size:18px;">₹ 0</strong></div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label style="font-size:12px; font-weight:bold; color:#666;">📝 Shopkeeper Note:</label>
+                    <input type="text" id="privateNote" placeholder="Private note..." style="width:100%; padding:8px; border:1px solid #ddd; margin-top:5px; border-radius: 6px; box-sizing: border-box;">
+                </div>
+            </div>
+            
+            <div style="height: 60px;"></div>
+            <div class="action-bar">
+                <button class="btn btn-copy" onclick="copySummary()">📋 Copy Text</button>
+                <button class="btn btn-primary" onclick="processBill()">✅ Save & Print PDF</button>
+            </div>
+        </div>
+ 
+        <div id="view-history" class="view-section">
+            <div class="card">
+                <div class="section-header"><h2>📚 Bill History</h2></div>
+                <input type="text" id="searchName" placeholder="Search Customer..." oninput="searchBills()" style="width:100%; padding:12px; margin-bottom:15px; border:1px solid #ddd; border-radius: 6px; box-sizing: border-box;">
+                <div id="billsList" style="min-height: 100px;"></div>
+                <button class="btn" style="width:100%; margin-top:10px; background:#eee;" onclick="syncFromSupabase().then(() => loadSavedBills())">Force Refresh List</button>
+            </div>
+        </div>
+
+        <div id="view-ledger" class="view-section">
+            <div class="card">
+                <div class="section-header"><h2>📖 Professional Customer Ledger</h2></div>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                    <input type="text" id="searchLedger" placeholder="Search by Name or Mobile..." oninput="loadLedger()" style="flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box;">
+                    <select id="ledgerFilterType" onchange="loadLedger()" style="padding: 12px; border: 1px solid #ddd; border-radius: 6px; background: white; min-width: 140px;">
+                        <option value="ALL">All Transactions</option>
+                        <option value="ADVANCE">Advance Received</option>
+                        <option value="DUE_ADDED">Due Added (Bills)</option>
+                        <option value="PAID">Payments/Cleared</option>
+                    </select>
+                </div>
+                <div id="ledgerSummaryBox" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:20px; border-radius:12px; margin-bottom:20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+                    <h3 id="lgCustName" style="margin:0 0 15px 0; color:var(--primary); font-size:18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;"></h3>
+                    <div class="ledger-summary-grid">
+                        <div class="l-sum-card"><span>Total Due</span><strong id="lgSumTotalDue" style="color:var(--danger)">₹ 0</strong></div>
+                        <div class="l-sum-card"><span>Total Paid</span><strong id="lgSumTotalPaid" style="color:var(--success)">₹ 0</strong></div>
+                        <div class="l-sum-card"><span>Total Advance</span><strong id="lgSumTotalAdv" style="color:#d97706">₹ 0</strong></div>
+                    </div>
+                    <div class="ledger-summary-grid" style="margin-top:10px;">
+                        <div class="l-sum-card" style="background:#fef2f2; border-color:#fecaca;"><span>Remaining Due</span><strong id="lgDueAvail" style="color:var(--danger)">₹ 0</strong></div>
+                        <div class="l-sum-card" style="background:#f0fdf4; border-color:#bbf7d0;"><span>Remaining Adv</span><strong id="lgAdvAvail" style="color:var(--success)">₹ 0</strong></div>
+                        <div class="l-sum-card"><span>Pending Bills</span><strong id="lgPendingBillsCount" style="color:var(--primary)">0</strong></div>
+                    </div>
+                </div>
+                <div id="ledgerTimeline" style="padding-top:10px;"></div>
+            </div>
+        </div>
+ 
+        <div id="view-settings" class="view-section">
+            <div class="card">
+                <h2>Settings</h2>
+                <div class="form-group"><label>Shop Name</label><input type="text" id="shopName"></div>
+                <div class="form-group" style="margin-top:10px"><label>Address</label><input type="text" id="shopAddr"></div>
+                <button class="btn btn-primary" onclick="saveSettings()" style="width:100%; margin-top:15px">Save</button>
+            </div>
+            <div class="card">
+                <div class="section-header"><h2 style="color:var(--accent)">💾 Backup & Restore</h2></div>
+                <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Data is synced to Supabase automatically, but you can also manually backup JSON.</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn" style="flex:1; background:#dcfce7; color:#166534; border:1px solid #86efac; min-width:140px;" onclick="exportJSONData()">📥 Download JSON</button>
+                    <button class="btn" style="flex:1; background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; min-width:140px;" onclick="document.getElementById('importJSONFile').click()">📤 Import JSON</button>
+                </div>
+                <input type="file" id="importJSONFile" accept=".json" style="display:none;" onchange="importJSONData(event)">
+            </div>
+        </div>
+    </div>
+ 
+    <div class="modal-overlay" id="reminderModal" onclick="closeReminderModalIfOutside(event)">
+        <div class="reminder-modal">
+            <div class="reminder-header">
+                <div><h2>🔔 Send Reminders</h2><div style="font-size:12px; color:var(--silver); margin-top:2px;">Udhaari customers with pending balance</div></div>
+                <div style="display:flex;align-items:center;gap:10px;"><span class="total-badge" id="reminderTotalBadge">Due: ₹ 0</span><button class="reminder-close" onclick="closeReminderModal()">✕</button></div>
+            </div>
+            <div class="reminder-body" id="reminderBody"></div>
+            <div class="reminder-footer"><button class="btn-send-all" id="btnSendAll" onclick="sendAllReminders()">Send All Reminders via WhatsApp</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="advanceModal" onclick="closeAdvanceModalIfOutside(event)">
+        <div class="reminder-modal" style="max-width: 400px; margin: auto; height: auto; border-radius: 12px; transform: translateY(0); animation: none; position: relative;">
+            <div class="reminder-header"><h2>💰 Collect Advance</h2><button class="reminder-close" onclick="closeAdvanceModal()">✕</button></div>
+            <div style="padding: 15px;">
+                <div class="form-group"><label>Customer Name *</label><input type="text" id="advCustName"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Mobile Number *</label><input type="number" id="advCustMobile"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Advance Amount (₹) *</label><input type="number" id="advAmt"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Payment Mode</label>
+                    <select id="advMode" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:6px;"><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select>
+                </div>
+                <div class="form-group" style="margin-top:10px;"><label>Note / Reason</label><input type="text" id="advNote"></div>
+                <button class="btn btn-primary" style="width:100%; margin-top:15px; background:#15803d;" onclick="saveAdvance()">✅ Save Advance</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="payDueModal" onclick="closePayDueModalIfOutside(event)">
+        <div class="reminder-modal" style="max-width: 400px; margin: auto; height: auto; border-radius: 12px; transform: translateY(0); animation: none; position: relative;">
+            <div class="reminder-header"><h2>💸 Clear Due Payment</h2><button class="reminder-close" onclick="closePayDueModal()">✕</button></div>
+            <div style="padding: 15px;">
+                <input type="hidden" id="pdBillId">
+                <p style="font-size:13px; color:#666; margin-bottom:15px;">Pending Balance: <strong id="pdPendingAmt" style="color:red;"></strong></p>
+                <div class="form-group"><label>Paying Amount (₹) *</label><input type="number" id="pdAmt"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Payment Mode</label>
+                    <select id="pdMode" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:6px;"><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select>
+                </div>
+                <div class="form-group" style="margin-top:10px;"><label>Note</label><input type="text" id="pdNote" placeholder="e.g. Cleared by relative"></div>
+                <button class="btn btn-primary" style="width:100%; margin-top:15px; background:#15803d;" onclick="saveDuePayment()">✅ Save Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editLedgerModal" onclick="closeEditLedgerModalIfOutside(event)">
+        <div class="reminder-modal" style="max-width: 400px; margin: auto; height: auto; border-radius: 12px; transform: translateY(0); animation: none; position: relative;">
+            <div class="reminder-header"><h2>✏️ Edit Ledger Entry</h2><button class="reminder-close" onclick="closeEditLedgerModal()">✕</button></div>
+            <div style="padding: 15px;">
+                <input type="hidden" id="editLedgerId">
+                <div class="form-group"><label>Edit Amount (₹) *</label><input type="number" id="editLedgerAmt"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Payment Mode</label>
+                    <select id="editLedgerMode" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:6px;"><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select>
+                </div>
+                <div class="form-group" style="margin-top:10px;"><label>Add Note (Audit Trail will be saved)</label><input type="text" id="editLedgerNote" placeholder="e.g. Corrected amount mistake"></div>
+                <button class="btn btn-primary" style="width:100%; margin-top:15px; background:#d97706;" onclick="saveLedgerEdit()">✅ Update Entry</button>
+            </div>
+        </div>
+    </div>
+ 
+    <div id="loadingOverlay" class="loading-overlay">⏳ Processing...</div>
+ 
+    <div id="print-area">
+        <div class="p-content">
+            <div class="p-header">
+                <div><div id="p-shopName" style="font-size:24px; font-weight:bold; text-transform:uppercase;">SHOP NAME</div><div id="p-shopAddr">Address</div></div>
+                <div style="text-align:right;"><img src="https://ik.imagekit.io/85dkxscc2/1000995524-removebg-preview.png" alt="Shop Logo" style="height: 85px; width: 85px; border-radius: 50%; object-fit: cover;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px; border:1px solid #000; padding:10px;">
+                <div style="font-size:14px;"><strong>Billed To:</strong><br><span id="p-custName"></span><br><span id="p-custMobile"></span><br><span id="p-custAddr"></span></div>
+                <div style="font-size:14px; text-align:right;"><strong>Inv: </strong> <span id="p-invNo"></span><br><strong>Date: </strong> <span id="p-date"></span></div>
+            </div>
+            <table class="p-table">
+                <thead><tr><th class="col-sr">Sr.</th><th class="col-type">Type</th><th class="col-desc">Description</th><th class="col-wt">Gross Wt</th><th class="col-amt">Amount</th></tr></thead>
+                <tbody id="p-saleBody"></tbody>
+            </table>
+            <div id="p-jamaSection" style="display:none; margin-top:10px;"><strong>Returned Items (Old Gold)</strong><table class="p-table"><tbody id="p-jamaBody"></tbody></table></div>
+            <div style="margin-top:20px;">
+                <table class="p-totals-table">
+                    <tr><td>Total Sale Amount:</td><td><span id="p-valSaleTotal"></span></td></tr>
+                    <tr id="p-rowJamaAmt" style="display:none; color:#b91c1c;"><td>Less: Old Gold Returns:</td><td><span id="p-valJamaTotal"></span></td></tr>
+                    <tr><td colspan="2"><hr></td></tr>
+                    <tr><td><strong>Grand Total:</strong></td><td><span id="p-valGrand" class="p-val-box"></span></td></tr>
+                    <tr id="p-rowAdvUsed" style="display:none; color:#15803d;"><td>Less Advance Used:</td><td><span id="p-valAdvUsed"></span></td></tr>
+                    <tr><td>Less Paid:</td><td><span id="p-valPaid"></span></td></tr>
+                    <tr><td><strong>Balance Due:</strong></td><td><span id="p-valBalance" class="p-val-box" style="border-color:red; color:red;"></span></td></tr>
+                    <tr><td colspan="2" style="text-align:right; font-size:11px; padding-top:8px; color:#444;">Current Rates: <span id="p-valRateG"></span></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="receipt-print-area">
+        <div style="border: 2px solid #000; padding: 20px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column;">
+            <div style="text-align:center; border-bottom: 2px dashed #000; padding-bottom: 15px; margin-bottom: 20px;">
+                <h1 id="r-shopName" style="margin:0; font-size: 22px; text-transform:uppercase;">SHOP NAME</h1>
+                <div id="r-shopAddr" style="font-size: 13px; margin-top: 5px;">Shop Address</div>
+                <div id="r-title" style="margin-top: 15px; display:inline-block; border:1px solid #000; padding: 5px 15px; font-weight:bold; font-size:16px;">PAYMENT RECEIPT</div>
+            </div>
+            <div style="font-size: 14px; margin-bottom: 25px; line-height: 1.8;">
+                <div style="display:flex; justify-content:space-between;"><strong>Receipt No:</strong> <span id="r-id"></span></div>
+                <div style="display:flex; justify-content:space-between;"><strong>Date & Time:</strong> <span id="r-datetime"></span></div>
+                <div style="display:flex; justify-content:space-between;"><strong>Received From:</strong> <span id="r-custName" style="font-weight:bold; text-transform:uppercase;"></span></div>
+                <div style="display:flex; justify-content:space-between;"><strong>Mobile No:</strong> <span id="r-custMob"></span></div>
+                <div style="display:flex; justify-content:space-between; margin-top:10px; border-top:1px solid #ddd; padding-top:10px;"><strong>Payment Mode:</strong> <span id="r-mode"></span></div>
+                <div id="r-refRow" style="display:none; justify-content:space-between;"><strong>Reference/Note:</strong> <span id="r-note"></span></div>
+            </div>
+            <div style="background: #f8f8f8; border: 1px solid #000; padding: 15px; text-align:center; margin-bottom: 30px;">
+                <div style="font-size:12px; margin-bottom:5px;">Amount Received</div>
+                <div id="r-amount" style="font-size:26px; font-weight:bold;">₹ 0</div>
+            </div>
+            <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:flex-end;">
+                <div style="font-size:11px; color:#555;">Computer Generated Receipt</div>
+                <div style="text-align:center; width:120px;"><div style="border-bottom: 1px solid #000; height:40px;"></div><div style="font-size:12px; margin-top:5px; font-weight:bold;">Authorized Signatory</div></div>
+            </div>
+        </div>
+    </div>
+ 
+    <script>
+        // ==========================================
+        // SUPABASE CONFIGURATION - ENTER CREDENTIALS
+        // ==========================================
+        const SUPABASE_URL = 'https://yxxzxgssgwcqbvusyhyk.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4eHp4Z3NzZ3djcWJ2dXN5aHlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzODAyMjksImV4cCI6MjA5NTk1NjIyOX0.0ku8ZyXLAJhzqZ24fWnWA58cc7WAbaex-Qp4x2Fld3g';
+        
+        let db = null;
+        if(SUPABASE_URL && !SUPABASE_URL.includes('YOUR_ACTUAL_ANON_PUBLIC_KEY_HERE')) {
+            db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
+        let currentEditingBillId = null;
+
+        window.onload = function() { 
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('clockDisplay').innerHTML = `<span>📅 ${now.toLocaleDateString()}</span> <span>⏰ ${now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>`;
+            }, 1000);
+
+            // Check persistent verification status
+            if(localStorage.getItem('isVerified') === 'true') {
+                document.getElementById('authOverlay').style.display = 'none';
+                initAppWithCloud();
+            }
+        };
+
+        async function initAppWithCloud() {
+            if(db) {
+                await syncFromSupabase();
+            }
+            initialize();
+        }
+ 
+        async function verifyAccess() {
+            const keyInput = document.getElementById('verifyKeyInput').value.trim();
+            const errorMsg = document.getElementById('authErrorMsg');
+            if(keyInput === 'ASC123') {
+                errorMsg.style.display = 'none';
+                document.getElementById('authOverlay').style.display = 'none';
+                localStorage.setItem('isVerified', 'true');
+                initAppWithCloud();
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function logoutDevice() {
+            if(confirm("Are you sure you want to lock the application screen and clear cache?")) {
+                localStorage.removeItem('isVerified');
+                location.reload();
+            }
+        }
+
+        // FETCH DATA FROM SUPABASE
+        async function syncFromSupabase() {
+            if(!db) return;
+            const loader = document.getElementById('loadingOverlay');
+            loader.innerText = 'Syncing Data from Cloud...';
+            loader.classList.add('active');
+            
+            try {
+                const { data, error } = await db.from('app_data').select('*').eq('id', 1).single();
+                if(data) {
+                    if(data.bills) localStorage.setItem('jewelleryBills', JSON.stringify(data.bills));
+                    if(data.ledger) localStorage.setItem('jewelleryLedger', JSON.stringify(data.ledger));
+                    if(data.shopName) localStorage.setItem('jewelleryShopName', data.shopName);
+                    if(data.shopAddr) localStorage.setItem('jewelleryShopAddr', data.shopAddr);
+                }
+            } catch(e) {
+                console.error("Supabase Fetch Error:", e);
+            }
+            loader.classList.remove('active');
+            loader.innerText = '⏳ Processing...';
+        }
+
+        // PUSH DATA TO SUPABASE
+        async function syncToSupabase() {
+            if(!db) return;
+            const bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
+            const ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            const shopName = localStorage.getItem('jewelleryShopName') || '';
+            const shopAddr = localStorage.getItem('jewelleryShopAddr') || '';
+
+            try {
+                await db.from('app_data').upsert({
+                    id: 1,
+                    bills: bills,
+                    ledger: ledger,
+                    shopName: shopName,
+                    shopAddr: shopAddr
+                });
+            } catch(e) {
+                console.error("Supabase Save Error:", e);
+            }
+        }
+
+        function initialize() {
+            document.getElementById('shopName').value = localStorage.getItem('jewelleryShopName') || '';
+            document.getElementById('shopAddr').value = localStorage.getItem('jewelleryShopAddr') || '';
+            resetForm();
+            loadDashboard(); 
+        }
+ 
+        function toggleMenu() { document.getElementById('mainMenu').classList.toggle('show'); }
+        function switchView(v) { 
+            document.querySelectorAll('.view-section').forEach(e => e.classList.remove('active'));
+            document.getElementById('view-'+v).classList.add('active');
+            toggleMenu();
+            if(v === 'history') loadSavedBills();
+            if(v === 'dashboard') loadDashboard();
+            if(v === 'ledger') { document.getElementById('searchLedger').value=''; loadLedger(); }
+        }
+ 
+        /* --- DASHBOARD LOGIC --- */
+        function loadDashboard() {
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
+            let totalDueAmount = 0; let dueBillsArray = [];
+            
+            bills.forEach(b => {
+                let bal = (parseFloat(b.netTotal) || 0) - (parseFloat(b.paid) || 0) - (parseFloat(b.advUsed) || 0);
+                if (bal > 0) {
+                    totalDueAmount += bal;
+                    let billDate = new Date(b.date); let today = new Date();
+                    let diffTime = Math.abs(today - billDate); let diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                    dueBillsArray.push({ ...b, calculatedBal: bal, diffDays: diffDays });
+                }
+            });
+            
+            document.getElementById('dashTotalBills').innerText = bills.length;
+            document.getElementById('dashTotalDue').innerText = "₹ " + totalDueAmount.toLocaleString('en-IN', {maximumFractionDigits: 0});
+            dueBillsArray.sort((a, b) => b.diffDays - a.diffDays);
+            
+            const dueListElement = document.getElementById('dashDueList'); dueListElement.innerHTML = '';
+            if (dueBillsArray.length === 0) {
+                dueListElement.innerHTML = '<div style="text-align:center; padding:20px; background:#f0fdf4; color:#15803d; border-radius:8px; border:1px solid #bbf7d0;">🎉 Badhiya! No pending udhaari.</div>';
+            } else {
+                dueBillsArray.forEach(b => {
+                    let daysText = b.diffDays === 0 ? 'Today' : `${b.diffDays} Days ago`;
+                    dueListElement.innerHTML += `
+                        <div class="due-item">
+                            <div class="due-info"><h4>${b.cust}</h4><p>${b.inv} | Date: ${b.date}</p></div>
+                            <div class="due-amt"><div class="amt">₹ ${b.calculatedBal.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div><div class="days">⏱️ ${daysText}</div></div>
+                        </div>`;
+                });
+            }
+        }
+ 
+        async function saveSettings() {
+            const name = document.getElementById('shopName').value; const addr = document.getElementById('shopAddr').value;
+            localStorage.setItem('jewelleryShopName', name); localStorage.setItem('jewelleryShopAddr', addr);
+            await syncToSupabase();
+            alert("Settings Saved & Cloud Synced!"); switchView('home');
+        }
+ 
+        function toggleKaccha() {
+            const isKacchaGold = document.getElementById('useKaccha').checked; const isKacchaSilver = document.getElementById('useKacchaSilver').checked;
+            document.getElementById('kacchaInputs').style.display = (isKacchaGold || isKacchaSilver) ? 'block' : 'none'; calcAll();
+        }
+ 
+        function resetForm() {
+            currentEditingBillId = null; 
+            document.getElementById('billDate').value = new Date().toISOString().split("T")[0];
+            document.getElementById('invoiceNo').value = "INV-" + Date.now().toString().slice(-6);
+            ['custName','custMobile','custAddr','todaysRate','silverRate','kacchaRate','kacchaSilverRate','cashPaid','privateNote'].forEach(i => document.getElementById(i).value = '');
+            document.getElementById('useKaccha').checked = false; document.getElementById('useKacchaSilver').checked = false;
+            
+            if(document.getElementById('advanceUseContainer')) {
+                document.getElementById('advanceUseContainer').style.display = 'none';
+                document.getElementById('useAdvanceCb').checked = false; document.getElementById('useAdvanceAmt').value = '';
+            }
+            toggleKaccha(); document.querySelector('#saleTable tbody').innerHTML = ''; document.querySelector('#jamaTable tbody').innerHTML = '';
+            addRow('saleTable'); calcAll();
+        }
+ 
+        function addRow(tid) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><select class="inp-type" onchange="colorType(this); calcAll()"><option value="G">Gold</option><option value="S">Silver</option></select></td>
+                            <td><input type="text" class="inp-name" placeholder="Item"></td><td><input type="number" class="inp-wt" placeholder="Wt" oninput="calcAll()"></td>
+                            <td><input type="number" class="inp-pur" placeholder="%" oninput="calcAll()"></td><td><input type="text" class="out-fine" readonly value="0.000" tabindex="-1" style="background:#eee"></td>
+                            <td><input type="text" class="out-amt" readonly value="0" tabindex="-1" style="background:#eee; font-weight:bold;"></td><td><button class="btn-del" onclick="delRow(this)">×</button></td>`;
+            document.querySelector(`#${tid} tbody`).appendChild(tr); colorType(tr.querySelector('select'));
+        }
+
+        function addCustomRow(tid) {
+            const tr = document.createElement('tr'); tr.className = 'custom-row';
+            tr.innerHTML = `<td><select class="inp-type" onchange="colorType(this); calcAll()"><option value="C">Custom</option><option value="G">Gold</option><option value="S">Silver</option></select></td>
+                            <td><input type="text" class="inp-name" placeholder="Enter Custom Item"></td><td><input type="text" class="inp-wt" value="-" readonly tabindex="-1" style="background:#eee; color:#999; text-align:center;"></td>
+                            <td><input type="text" class="inp-pur" value="-" readonly tabindex="-1" style="background:#eee; color:#999; text-align:center;"></td><td><input type="text" class="out-fine" readonly value="-" tabindex="-1" style="background:#eee; color:#999; text-align:center;"></td>
+                            <td><input type="number" class="out-amt inp-amt-manual" placeholder="Amt" oninput="calcAll()"></td><td><button class="btn-del" onclick="delRow(this)">×</button></td>`;
+            document.querySelector(`#${tid} tbody`).appendChild(tr); colorType(tr.querySelector('select'));
+        }
+
+        function delRow(btn) { btn.closest('tr').remove(); calcAll(); }
+        function colorType(sel) { sel.className = 'inp-type ' + (sel.value === 'G' ? 'type-gold' : (sel.value === 'S' ? 'type-silver' : 'type-custom')); }
+        
+        function calcAll() {
+            const displayRateRaw = parseFloat(document.getElementById('todaysRate').value) || 0; const kacchaRateRaw = parseFloat(document.getElementById('kacchaRate').value) || 0;
+            const silverRateRaw = parseFloat(document.getElementById('silverRate').value) || 0; const kacchaSilverRateRaw = parseFloat(document.getElementById('kacchaSilverRate').value) || 0;
+            const displayRatePerGm = displayRateRaw / 10; const kacchaRatePerGm = kacchaRateRaw / 10;
+            const displaySilverRatePerGm = silverRateRaw / 1000; const kacchaSilverRatePerGm = kacchaSilverRateRaw / 1000; 
+            const useKacchaGold = document.getElementById('useKaccha').checked; const useKacchaSilver = document.getElementById('useKacchaSilver').checked;
+            const jamaGoldRateToUse = (useKacchaGold && kacchaRateRaw > 0) ? kacchaRatePerGm : displayRatePerGm;
+            const jamaSilverRateToUse = (useKacchaSilver && kacchaSilverRateRaw > 0) ? kacchaSilverRatePerGm : displaySilverRatePerGm;
+ 
+            const processTable = (tid, goldRateForThisTable) => {
+                let fineSum = 0; let amtSum = 0;
+                document.querySelectorAll(`#${tid} tbody tr`).forEach(row => {
+                    const isCustom = row.classList.contains('custom-row');
+                    if(isCustom) { const amt = parseFloat(row.querySelector('.out-amt').value) || 0; amtSum += amt; } else {
+                        const type = row.querySelector('.inp-type').value; const wt = parseFloat(row.querySelector('.inp-wt').value) || 0; const pur = parseFloat(row.querySelector('.inp-pur').value) || 0;
+                        const fine = wt * (pur / 100); row.querySelector('.out-fine').value = fine.toFixed(3);
+                        let currentRate = (type === 'G') ? goldRateForThisTable : ((tid === 'saleTable') ? displaySilverRatePerGm : jamaSilverRateToUse);
+                        const amt = Math.round(fine * currentRate); row.querySelector('.out-amt').value = amt; fineSum += fine; amtSum += amt;
+                    }
+                });
+                return { fine: fineSum, amt: amtSum };
+            };
+ 
+            const sale = processTable('saleTable', displayRatePerGm); const jama = processTable('jamaTable', jamaGoldRateToUse);
+            const netFine = sale.fine - jama.fine; const netAmt = sale.amt - jama.amt;
+            
+            const useAdvCb = document.getElementById('useAdvanceCb'); let advUsedAmt = 0;
+            if(useAdvCb && useAdvCb.checked) {
+                document.getElementById('advInputRow').style.display = 'block'; advUsedAmt = parseFloat(document.getElementById('useAdvanceAmt').value) || 0;
+                const avail = parseFloat(document.getElementById('availAdvTxt').innerText) || 0;
+                if(advUsedAmt > avail) advUsedAmt = avail; if(advUsedAmt > netAmt) advUsedAmt = netAmt; 
+            } else { if(document.getElementById('advInputRow')) document.getElementById('advInputRow').style.display = 'none'; }
+ 
+            const paid = Math.round(parseFloat(document.getElementById('cashPaid').value)||0); const balance = netAmt - paid - advUsedAmt;
+            document.getElementById('valNetFine').innerText = netFine.toFixed(3) + " g";
+            document.getElementById('valFinalAmt').innerText = "₹ " + netAmt.toLocaleString('en-IN', {maximumFractionDigits: 0});
+            document.getElementById('valBalance').innerText = "₹ " + balance.toLocaleString('en-IN', {maximumFractionDigits: 0});
+        }
+ 
+        function copySummary() {
+            const txt = `Bill: ${document.getElementById('valFinalAmt').innerText}\nDue: ${document.getElementById('valBalance').innerText}\nThanks!`;
+            navigator.clipboard.writeText(txt).then(() => alert("Copied!"));
+        }
+
+        /* --- ADVANCE COLLECTION --- */
+        function getCustomerAdvanceBalance(mob, name) {
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]'); let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
+            let advanceReceived = 0; let advanceUsed = 0;
+            const isMatch = (item) => { if (mob && item.mob === mob) return true; if (!mob && name && item.cust && item.cust.toLowerCase() === name) return true; return false; };
+            ledger.forEach(l => { if (l.type === 'ADVANCE_RECV' && isMatch(l)) advanceReceived += parseFloat(l.amt) || 0; });
+            bills.forEach(b => { if (isMatch(b) && b.advUsed) advanceUsed += parseFloat(b.advUsed) || 0; });
+            return advanceReceived - advanceUsed;
+        }
+
+        function checkAdvanceBalance() {
+            const mob = document.getElementById('custMobile').value.trim(); const name = document.getElementById('custName').value.trim().toLowerCase();
+            if(!mob && !name) { document.getElementById('advanceUseContainer').style.display = 'none'; return; }
+            const bal = getCustomerAdvanceBalance(mob, name);
+            if(bal > 0) {
+                document.getElementById('advanceUseContainer').style.display = 'block'; document.getElementById('availAdvTxt').innerText = bal; document.getElementById('useAdvanceAmt').max = bal;
+            } else {
+                if(document.getElementById('advanceUseContainer').style.display === 'block') { document.getElementById('advanceUseContainer').style.display = 'none'; document.getElementById('useAdvanceCb').checked = false; }
+            }
+            calcAll();
+        }
+
+        function openAdvanceModal() {
+            document.getElementById('mainMenu').classList.remove('show'); document.getElementById('advCustName').value = '';
+            document.getElementById('advCustMobile').value = ''; document.getElementById('advAmt').value = ''; document.getElementById('advNote').value = ''; document.getElementById('advanceModal').style.display = 'flex';
+        }
+        function closeAdvanceModal() { document.getElementById('advanceModal').style.display = 'none'; }
+        function closeAdvanceModalIfOutside(e) { if(e.target === document.getElementById('advanceModal')) closeAdvanceModal(); }
+
+        async function saveAdvance() {
+            const name = document.getElementById('advCustName').value.trim(); const mob = document.getElementById('advCustMobile').value.trim(); const amt = parseFloat(document.getElementById('advAmt').value)||0;
+            if(!name || amt <= 0) { alert("Name and valid amount are required!"); return; }
+
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            ledger.push({
+                id: Date.now().toString(), type: 'ADVANCE_RECV', cust: name, mob: mob, amt: amt,
+                mode: document.getElementById('advMode').value, note: document.getElementById('advNote').value,
+                date: new Date().toISOString().split('T')[0], timestamp: Date.now(), time: new Date().toLocaleTimeString('en-US', {hour12: true, hour:'2-digit', minute:'2-digit'})
+            });
+            localStorage.setItem('jewelleryLedger', JSON.stringify(ledger));
+            
+            await syncToSupabase();
+
+            closeAdvanceModal(); checkAdvanceBalance();
+            if(document.getElementById('view-ledger').classList.contains('active')) loadLedger();
+            alert("Advance Collected & Synced Successfully!");
+        }
+
+        /* --- PROFESSIONAL LEDGER MODULE --- */
+        function loadLedger() {
+            const query = document.getElementById('searchLedger').value.trim().toLowerCase();
+            const filterType = document.getElementById('ledgerFilterType').value;
+            const timeline = document.getElementById('ledgerTimeline');
+            const summary = document.getElementById('ledgerSummaryBox');
+            timeline.innerHTML = '';
+            
+            if(query.length < 2) {
+                summary.style.display = 'none';
+                timeline.innerHTML = '<div style="text-align:center; padding:30px; color:#94a3b8; font-size:15px;">🔍 Type at least 2 characters to search customer ledger...</div>';
+                return;
+            }
+
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            
+            let matchedBills = bills.filter(b => (b.cust||'').toLowerCase().includes(query) || (b.mob||'').includes(query) || (b.inv||'').toLowerCase().includes(query));
+            let matchedLedger = ledger.filter(l => (l.cust||'').toLowerCase().includes(query) || (l.mob||'').includes(query));
+            
+            if(matchedBills.length === 0 && matchedLedger.length === 0) {
+                summary.style.display = 'none';
+                timeline.innerHTML = '<div style="text-align:center; padding:30px; color:#ef4444; font-size:15px;">❌ No records found for this customer.</div>';
+                return;
+            }
+
+            let targetCust = matchedBills.length ? matchedBills[0].cust : matchedLedger[0].cust;
+            let targetMob = matchedBills.length ? matchedBills[0].mob : matchedLedger[0].mob;
+
+            let allEvents = [];
+            
+            bills.forEach(b => {
+                if(b.cust === targetCust || (targetMob && b.mob === targetMob)) {
+                    let bTime = b.timestamp || (b.date ? new Date(b.date).getTime() : 0);
+                    let bTimeStr = b.time || '';
+                    allEvents.push({ type: 'BILL_CREATED', id: b.id, refInv: b.inv, date: b.date, time: bTimeStr, timestamp: bTime, amt: parseFloat(b.netTotal)||0, note: b.note||'', obj: b });
+                    if(b.advUsed && parseFloat(b.advUsed) > 0) {
+                        allEvents.push({ type: 'ADVANCE_USED', id: b.id+'_adv', refInv: b.inv, date: b.date, time: bTimeStr, timestamp: bTime + 1, amt: parseFloat(b.advUsed)||0, note: `Adjusted in ${b.inv}` });
+                    }
+                    if(b.paid && parseFloat(b.paid) > 0) {
+                        allEvents.push({ type: 'BILL_PAID', id: b.id+'_paid', refInv: b.inv, date: b.date, time: bTimeStr, timestamp: bTime + 2, amt: parseFloat(b.paid)||0, note: `Paid during bill creation` });
+                    }
+                }
+            });
+
+            ledger.forEach(l => {
+                if(l.cust === targetCust || (targetMob && l.mob === targetMob)) {
+                    let lTime = l.timestamp || (l.date ? new Date(l.date).getTime() : 0);
+                    let lTimeStr = l.time || '';
+                    allEvents.push({ type: l.type, id: l.id, date: l.date, time: lTimeStr, timestamp: lTime, amt: parseFloat(l.amt)||0, mode: l.mode||'', note: l.note||'', obj: l });
+                }
+            });
+
+            allEvents.sort((a,b) => a.timestamp - b.timestamp);
+
+            let runDue = 0; let runAdv = 0; let sumPaid = 0; let sumAdv = 0; let sumDue = 0; let pendingBillsCount = 0;
+
+            allEvents.forEach(e => {
+                if(e.type === 'BILL_CREATED') { runDue += e.amt; sumDue += e.amt; pendingBillsCount++; }
+                else if(e.type === 'ADVANCE_USED') { runDue -= e.amt; runAdv -= e.amt; if(runDue<0) runDue=0; if(runAdv<0) runAdv=0; }
+                else if(e.type === 'BILL_PAID') { runDue -= e.amt; sumPaid += e.amt; if(runDue<0) runDue=0; }
+                else if(e.type === 'ADVANCE_RECV') { runAdv += e.amt; sumAdv += e.amt; }
+                else if(e.type === 'DUE_CLEARED') { runDue -= e.amt; sumPaid += e.amt; if(runDue<0) runDue=0; }
+                e.runDue = runDue; e.runAdv = runAdv;
+            });
+            
+            if(runDue <= 0) pendingBillsCount = 0;
+
+            summary.style.display = 'block';
+            document.getElementById('lgCustName').innerText = targetCust + (targetMob ? ` (${targetMob})` : '');
+            document.getElementById('lgSumTotalDue').innerText = '₹ ' + sumDue.toLocaleString('en-IN');
+            document.getElementById('lgSumTotalPaid').innerText = '₹ ' + sumPaid.toLocaleString('en-IN');
+            document.getElementById('lgSumTotalAdv').innerText = '₹ ' + sumAdv.toLocaleString('en-IN');
+            document.getElementById('lgDueAvail').innerText = '₹ ' + runDue.toLocaleString('en-IN');
+            document.getElementById('lgAdvAvail').innerText = '₹ ' + runAdv.toLocaleString('en-IN');
+            document.getElementById('lgPendingBillsCount').innerText = pendingBillsCount;
+
+            allEvents.sort((a,b) => b.timestamp - a.timestamp);
+            
+            let displayEvents = allEvents;
+            if(filterType === 'ADVANCE') displayEvents = allEvents.filter(e => e.type === 'ADVANCE_RECV' || e.type === 'ADVANCE_USED');
+            if(filterType === 'DUE_ADDED') displayEvents = allEvents.filter(e => e.type === 'BILL_CREATED');
+            if(filterType === 'PAID') displayEvents = allEvents.filter(e => e.type === 'BILL_PAID' || e.type === 'DUE_CLEARED');
+
+            displayEvents.forEach(e => {
+                let badge = '', title = '', desc = '', color = 'neutral', amtStr = '';
+                let actionHTML = '';
+
+                if(e.type === 'BILL_CREATED') {
+                    badge = 'Billed'; title = `Invoice Created: ${e.refInv}`; desc = e.note ? `Note: ${e.note}` : 'Purchase made'; color = 'red'; amtStr = `+ ₹${e.amt.toLocaleString('en-IN')}`;
+                    actionHTML = `<button class="btn-icon" style="background:#f1f5f9; border:1px solid #cbd5e1; color:var(--primary); font-size:12px;" onclick="shareInvoicePDF('${e.id}')">📄 Download Bill</button>`;
+                } else if(e.type === 'ADVANCE_USED') {
+                    badge = 'Adv Used'; title = 'Advance Adjusted'; desc = e.note; color = 'green'; amtStr = `- ₹${e.amt.toLocaleString('en-IN')}`;
+                } else if(e.type === 'BILL_PAID') {
+                    badge = 'Paid'; title = 'Paid during Purchase'; desc = `Adjusted in ${e.refInv}`; color = 'green'; amtStr = `- ₹${e.amt.toLocaleString('en-IN')}`;
+                } else if(e.type === 'ADVANCE_RECV') {
+                    badge = 'Advance'; title = 'Advance Received'; desc = `Mode: ${e.mode} ${e.note ? '| '+e.note : ''}`; color = 'green'; amtStr = `+ ₹${e.amt.toLocaleString('en-IN')}`;
+                    actionHTML = `<button class="btn-icon" style="background:#f1f5f9; border:1px solid #cbd5e1; color:var(--primary); font-size:12px;" onclick="triggerReceipt('${e.id}', 'pdf')">📄 PDF</button>
+                                  <button class="btn-icon btn-wa-solid" style="font-size:12px; padding: 4px 8px;" onclick="triggerReceipt('${e.id}', 'wa')">WhatsApp</button>
+                                  <button class="btn-icon" style="background:var(--secondary); color:white; font-size:12px;" onclick="openEditLedger('${e.id}')">✏️ Edit</button>`;
+                } else if(e.type === 'DUE_CLEARED') {
+                    badge = 'Due Cleared'; title = 'Due Payment Cleared'; desc = `Mode: ${e.mode} ${e.note ? '| '+e.note : ''}`; color = 'green'; amtStr = `- ₹${e.amt.toLocaleString('en-IN')}`;
+                    actionHTML = `<button class="btn-icon" style="background:#f1f5f9; border:1px solid #cbd5e1; color:var(--primary); font-size:12px;" onclick="triggerReceipt('${e.id}', 'pdf')">📄 PDF</button>
+                                  <button class="btn-icon btn-wa-solid" style="font-size:12px; padding: 4px 8px;" onclick="triggerReceipt('${e.id}', 'wa')">WhatsApp</button>
+                                  <button class="btn-icon" style="background:var(--secondary); color:white; font-size:12px;" onclick="openEditLedger('${e.id}')">✏️ Edit</button>`;
+                }
+
+                timeline.innerHTML += `
+                    <div class="timeline-item" style="border-left: 4px solid ${color==='red'?'#b91c1c':(color==='green'?'#15803d':'#64748b')}">
+                        <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed var(--border); padding-bottom: 8px; margin-bottom: 8px;">
+                            <div class="tl-date">🗓️ ${e.date} ${e.time || ''}</div>
+                            <div class="badge-pill" style="background:#f1f5f9; color:var(--secondary);">${badge}</div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div><div class="tl-title">${title}</div><div class="tl-desc">${desc}</div>
+                                <div style="margin-top: 8px; font-size: 11px; font-weight:600; color: var(--secondary);">Remaining Due: <span style="color:var(--danger)">₹${e.runDue.toLocaleString('en-IN')}</span> &nbsp;|&nbsp; Remaining Adv: <span style="color:var(--success)">₹${e.runAdv.toLocaleString('en-IN')}</span></div>
+                            </div>
+                            <div class="tl-amt ${color}">${amtStr}</div>
+                        </div>
+                        ${actionHTML ? `<div class="action-btns-row">${actionHTML}</div>` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        /* Edit Ledger Entry System */
+        function openEditLedger(id) {
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]'); const entry = ledger.find(l => l.id === id); if(!entry) return;
+            document.getElementById('editLedgerId').value = id; document.getElementById('editLedgerAmt').value = entry.amt;
+            document.getElementById('editLedgerMode').value = entry.mode || 'Cash'; document.getElementById('editLedgerNote').value = ''; 
+            document.getElementById('editLedgerModal').style.display = 'flex';
+        }
+        function closeEditLedgerModal() { document.getElementById('editLedgerModal').style.display = 'none'; }
+        function closeEditLedgerModalIfOutside(e) { if(e.target === document.getElementById('editLedgerModal')) closeEditLedgerModal(); }
+        
+        async function saveLedgerEdit() {
+            const id = document.getElementById('editLedgerId').value; const newAmt = parseFloat(document.getElementById('editLedgerAmt').value)||0;
+            const newMode = document.getElementById('editLedgerMode').value; const addNote = document.getElementById('editLedgerNote').value.trim();
+            if(newAmt <= 0) { alert("Enter valid amount"); return; }
+
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]'); const idx = ledger.findIndex(l => l.id === id); if(idx === -1) return;
+            const oldAmt = ledger[idx].amt; let auditText = `[Edited: ₹${oldAmt} -> ₹${newAmt}]`; if(addNote) auditText += ` ${addNote}`;
+            ledger[idx].amt = newAmt; ledger[idx].mode = newMode; ledger[idx].note = ledger[idx].note ? `${ledger[idx].note} | ${auditText}` : auditText;
+            localStorage.setItem('jewelleryLedger', JSON.stringify(ledger));
+            
+            await syncToSupabase();
+
+            closeEditLedgerModal(); loadLedger(); loadDashboard(); 
+        }
+
+        /* Receipt Generation System */
+        async function triggerReceipt(id, action) {
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]'); const entry = ledger.find(l => l.id === id); if(!entry) return;
+            const shopName = localStorage.getItem('jewelleryShopName') || 'SHOP NAME'; const shopAddr = localStorage.getItem('jewelleryShopAddr') || ''; const isAdv = entry.type === 'ADVANCE_RECV';
+
+            if(action === 'wa') {
+                const title = isAdv ? "Advance Payment Receipt" : "Payment Receipt";
+                const msg = `*${shopName}*\n\n${title}\nReceipt No: ${entry.id.slice(-6)}\nDate: ${entry.date}\n\nReceived from: *${entry.cust}*\nAmount: *₹${entry.amt.toLocaleString('en-IN')}*\nMode: ${entry.mode}\n\nThank you! 🙏`;
+                const waLink = `https://wa.me/${entry.mob && entry.mob.length >= 10 ? '91'+entry.mob : ''}?text=${encodeURIComponent(msg)}`;
+                window.open(waLink, '_blank'); return;
+            }
+
+            document.getElementById('r-shopName').innerText = shopName; document.getElementById('r-shopAddr').innerText = shopAddr; document.getElementById('r-title').innerText = isAdv ? "ADVANCE RECEIPT" : "PAYMENT RECEIPT";
+            document.getElementById('r-id').innerText = entry.id.slice(-6); document.getElementById('r-datetime').innerText = `${entry.date} ${entry.time||''}`;
+            document.getElementById('r-custName').innerText = entry.cust; document.getElementById('r-custMob').innerText = entry.mob || 'N/A';
+            document.getElementById('r-mode').innerText = entry.mode || 'Cash'; document.getElementById('r-amount').innerText = `₹ ${entry.amt.toLocaleString('en-IN')}`;
+            if(entry.note) { document.getElementById('r-refRow').style.display = 'flex'; document.getElementById('r-note').innerText = entry.note; } else { document.getElementById('r-refRow').style.display = 'none'; }
+
+            const loader = document.getElementById('loadingOverlay'); loader.classList.add('active');
+            try {
+                const printArea = document.getElementById('receipt-print-area'); printArea.style.position = 'static';
+                const canvas = await html2canvas(printArea, { scale: 3, useCORS: true, logging: false }); const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                const pdfWidth = 148; const pdfHeight = (canvas.height * pdfWidth) / canvas.width; const pdf = new window.jspdf.jsPDF('p', 'mm', 'a5');
+                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight); pdf.save(`Receipt_${entry.cust}_${entry.id.slice(-6)}.pdf`);
+                printArea.style.position = 'fixed'; loader.classList.remove('active');
+            } catch(err) { console.error(err); loader.classList.remove('active'); document.getElementById('receipt-print-area').style.position = 'fixed'; alert("Failed to generate PDF."); }
+        }
+
+        function openPayDueModal(id, amt) {
+            document.getElementById('pdBillId').value = id; document.getElementById('pdPendingAmt').innerText = '₹ ' + amt;
+            document.getElementById('pdAmt').value = amt; document.getElementById('pdNote').value = ''; document.getElementById('payDueModal').style.display = 'flex';
+        }
+        function closePayDueModal() { document.getElementById('payDueModal').style.display = 'none'; }
+        function closePayDueModalIfOutside(e) { if(e.target === document.getElementById('payDueModal')) closePayDueModal(); }
+
+        async function saveDuePayment() {
+            const id = document.getElementById('pdBillId').value; const amt = parseFloat(document.getElementById('pdAmt').value)||0;
+            if(amt <= 0) { alert("Enter valid amount!"); return; }
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const bIdx = bills.findIndex(x => x.id == id); if(bIdx === -1) return; const b = bills[bIdx];
+
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            ledger.push({
+                id: Date.now().toString(), type: 'DUE_CLEARED', cust: b.cust, mob: b.mob, amt: amt,
+                mode: document.getElementById('pdMode').value, note: document.getElementById('pdNote').value,
+                date: new Date().toISOString().split('T')[0], timestamp: Date.now(), time: new Date().toLocaleTimeString('en-US', {hour12: true, hour:'2-digit', minute:'2-digit'}), refId: id
+            });
+            localStorage.setItem('jewelleryLedger', JSON.stringify(ledger));
+
+            b.paid = (parseFloat(b.paid)||0) + amt; let newBal = (parseFloat(b.netTotal)||0) - b.paid - (parseFloat(b.advUsed)||0);
+            b.balStr = "₹ " + newBal; bills[bIdx] = b; localStorage.setItem('jewelleryBills', JSON.stringify(bills));
+
+            await syncToSupabase();
+
+            closePayDueModal(); loadSavedBills(document.getElementById('searchName').value); loadDashboard();
+            if(document.getElementById('view-ledger').classList.contains('active')) loadLedger();
+            alert("Payment saved & synced successfully!");
+        }
+
+        /* --- BILLING LOGIC --- */
+        function getBillData() {
+            const getItems = (tid) => Array.from(document.querySelectorAll(`#${tid} tbody tr`)).map(r => {
+                const isCustom = r.classList.contains('custom-row');
+                return { isCustom: isCustom, type: r.querySelector('.inp-type').value, name: r.querySelector('.inp-name').value, wt: isCustom ? '-' : r.querySelector('.inp-wt').value,
+                    pur: isCustom ? '-' : r.querySelector('.inp-pur').value, fine: isCustom ? '-' : r.querySelector('.out-fine').value, amt: r.querySelector('.out-amt').value };
+            }).filter(i => i.isCustom ? (i.name || i.amt) : i.wt);
+ 
+            const sumAmt = (arr) => arr.reduce((a, b) => a + (parseFloat(b.amt)||0), 0);
+            const saleItems = getItems('saleTable'); const jamaItems = getItems('jamaTable');
+ 
+            return {
+                id: currentEditingBillId || (Date.now() + Math.random().toString()), inv: document.getElementById('invoiceNo').value, date: document.getElementById('billDate').value,
+                timestamp: Date.now(), time: new Date().toLocaleTimeString('en-US', {hour12: true, hour:'2-digit', minute:'2-digit'}),
+                cust: document.getElementById('custName').value, mob: document.getElementById('custMobile').value, addr: document.getElementById('custAddr').value, note: document.getElementById('privateNote').value, 
+                rateG: document.getElementById('todaysRate').value, rateS: document.getElementById('silverRate').value, rateK: document.getElementById('kacchaRate').value, rateSK: document.getElementById('kacchaSilverRate').value, 
+                useK: document.getElementById('useKaccha').checked, useSK: document.getElementById('useKacchaSilver').checked, 
+                paid: document.getElementById('cashPaid').value, 
+                advUsed: (document.getElementById('useAdvanceCb') && document.getElementById('useAdvanceCb').checked) ? (parseFloat(document.getElementById('useAdvanceAmt').value)||0) : 0,
+                sale: saleItems, jama: jamaItems, totalSale: sumAmt(saleItems), totalJama: sumAmt(jamaItems), netTotal: sumAmt(saleItems) - sumAmt(jamaItems),
+                totalStr: document.getElementById('valFinalAmt').innerText, balStr: document.getElementById('valBalance').innerText
+            };
+        }
+ 
+        function preparePrintAreaDOM(data) {
+            document.getElementById('p-shopName').innerText = document.getElementById('shopName').value || 'SHOP NAME';
+            document.getElementById('p-shopAddr').innerText = document.getElementById('shopAddr').value || '';
+            ['custName','custMobile','custAddr','invNo','date'].forEach(k => document.getElementById('p-'+k).innerText = data[k==='invNo'?'inv':(k==='date'?'date':k==='custName'?'cust':k==='custMobile'?'mob':'addr')]);
+            const fill = (id, list) => {
+                const el = document.getElementById(id); el.innerHTML='';
+                list.forEach((i, x) => {
+                    let typeLabel = i.type === 'C' ? 'Custom' : i.type; let wtLabel = i.wt === '-' ? '-' : i.wt;
+                    el.innerHTML+=`<tr><td class="col-sr">${x+1}</td><td class="col-type">${typeLabel}</td><td class="col-desc">${i.name}</td><td class="col-wt">${wtLabel}</td><td class="col-amt">${i.amt}</td></tr>`;
+                });
+            };
+            fill('p-saleBody', data.sale); fill('p-jamaBody', data.jama); document.getElementById('p-jamaSection').style.display = data.jama.length ? 'block' : 'none';
+ 
+            let rateText = `Gold (10g): ₹ ${data.rateG}`; if(data.rateS) rateText += ` | Silver (1 Kg): ₹ ${data.rateS}`; document.getElementById('p-valRateG').innerText = rateText; 
+            document.getElementById('p-valSaleTotal').innerText = "₹ " + data.totalSale.toLocaleString('en-IN');
+            if(data.totalJama > 0) { document.getElementById('p-rowJamaAmt').style.display = 'table-row'; document.getElementById('p-valJamaTotal').innerText = "- ₹ " + data.totalJama.toLocaleString('en-IN'); } else { document.getElementById('p-rowJamaAmt').style.display = 'none'; }
+ 
+            document.getElementById('p-valGrand').innerText = "₹ " + data.netTotal.toLocaleString('en-IN');
+            if(data.advUsed && data.advUsed > 0) { document.getElementById('p-rowAdvUsed').style.display = 'table-row'; document.getElementById('p-valAdvUsed').innerText = "- ₹ " + data.advUsed.toLocaleString('en-IN'); } else { document.getElementById('p-rowAdvUsed').style.display = 'none'; }
+            document.getElementById('p-valPaid').innerText = "₹ " + Math.round(parseFloat(data.paid||0)).toLocaleString('en-IN');
+            document.getElementById('p-valBalance').innerText = data.balStr;
+        }
+ 
+        async function processBill() {
+            const data = getBillData(); if(!data.cust) { alert("Enter Customer Name!"); return; }
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
+            const existingIndex = bills.findIndex(b => b.id === data.id); if (existingIndex !== -1) { bills[existingIndex] = data; } else { bills.unshift(data); }
+            localStorage.setItem('jewelleryBills', JSON.stringify(bills)); 
+            
+            await syncToSupabase();
+            loadDashboard(); 
+            
+            try {
+                preparePrintAreaDOM(data); const printArea = document.getElementById('print-area'); printArea.style.position = 'static';
+                const canvas = await html2canvas(printArea, { scale: 3, useCORS: true, logging: false }); const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                const pdfWidth = 210; const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4'); pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight); pdf.save(data.cust + "_" + data.inv + ".pdf");
+                printArea.style.position = 'fixed'; alert(existingIndex !== -1 ? "Bill Updated & Cloud Synced!" : "Bill Saved & Cloud Synced!"); resetForm(); 
+            } catch(err) { alert("Saved & Cloud Synced, but PDF generation failed locally."); document.getElementById('print-area').style.position = 'fixed'; resetForm(); }
+        }
+ 
+        function loadSavedBills(query = '') {
+            try {
+                let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const list = document.getElementById('billsList'); list.innerHTML = '';
+                const filtered = bills.filter(b => (b.cust||'').toLowerCase().includes(query.toLowerCase()) || (b.inv||'').toLowerCase().includes(query.toLowerCase()));
+                if (filtered.length === 0) { list.innerHTML = '<div style="text-align:center; padding:20px; color:#999">No bills found.</div>'; return; }
+ 
+                filtered.forEach(b => {
+                    let bal = (parseFloat(b.netTotal)||0) - (parseFloat(b.paid)||0) - (parseFloat(b.advUsed)||0);
+                    let payBtnHtml = bal > 0 ? `<button class="btn-icon" style="background:#15803d; color:white;" onclick="openPayDueModal('${b.id}', ${bal})" title="Pay Due">💸</button>` : '';
+
+                    const div = document.createElement('div'); div.className = 'history-card';
+                    div.innerHTML = `
+                        <div class="h-info"><strong>${b.cust}</strong><br><span>${b.date} | ${b.inv}</span><br><span style="color:${bal <= 0 ? 'green':'red'}">Due: ₹ ${bal}</span></div>
+                        <div class="h-actions">
+                            ${payBtnHtml}
+                            <button class="btn-icon btn-wa-solid" onclick="shareInvoicePDF('${b.id}')" title="Direct Share PDF to WhatsApp">📲</button>
+                            <button class="btn-icon btn-edit" onclick="editBill('${b.id}')" title="Edit Bill">✏️</button>
+                            <button class="btn-icon btn-trash" onclick="deleteBill('${b.id}')" title="Delete Bill">🗑️</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch(e) { console.error(e); }
+        }
+ 
+        function searchBills() { loadSavedBills(document.getElementById('searchName').value); }
+        
+        async function deleteBill(id) {
+            if(confirm("Delete this bill from local and cloud storage?")) {
+                let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); bills = bills.filter(b => b.id != id);
+                localStorage.setItem('jewelleryBills', JSON.stringify(bills)); 
+                
+                await syncToSupabase();
+                loadSavedBills(document.getElementById('searchName').value); loadDashboard();
+            }
+        }
+ 
+        function editBill(id) {
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const bill = bills.find(b => b.id == id);
+            if(bill && confirm("Edit this bill?")) {
+                currentEditingBillId = id; 
+                document.getElementById('invoiceNo').value = bill.inv; document.getElementById('billDate').value = bill.date;
+                document.getElementById('custName').value = bill.cust; document.getElementById('custMobile').value = bill.mob;
+                document.getElementById('custAddr').value = bill.addr; document.getElementById('todaysRate').value = bill.rateG || '';
+                document.getElementById('silverRate').value = bill.rateS || ''; document.getElementById('useKaccha').checked = bill.useK || false;
+                document.getElementById('kacchaRate').value = bill.rateK || ''; document.getElementById('useKacchaSilver').checked = bill.useSK || false; document.getElementById('kacchaSilverRate').value = bill.rateSK || ''; 
+                toggleKaccha(); document.getElementById('cashPaid').value = bill.paid; document.getElementById('privateNote').value = bill.note || '';
+                
+                if(bill.advUsed) {
+                    document.getElementById('advanceUseContainer').style.display = 'block'; document.getElementById('useAdvanceCb').checked = true;
+                    document.getElementById('advInputRow').style.display = 'block'; document.getElementById('useAdvanceAmt').value = bill.advUsed; document.getElementById('availAdvTxt').innerText = bill.advUsed;
+                } else { document.getElementById('advanceUseContainer').style.display = 'none'; document.getElementById('useAdvanceCb').checked = false; }
+
+                const loadTable = (tid, items) => {
+                    const tb = document.querySelector(`#${tid} tbody`); tb.innerHTML='';
+                    if(items && items.length) {
+                        items.forEach(i => { 
+                            if (i.isCustom) { addCustomRow(tid); } else { addRow(tid); }
+                            const r = tb.lastElementChild; r.querySelector('.inp-type').value = i.type || (i.isCustom ? 'C' : 'G'); colorType(r.querySelector('.inp-type'));
+                            r.querySelector('.inp-name').value = i.name; r.querySelector('.out-amt').value = i.amt;
+                            if (!i.isCustom) { r.querySelector('.inp-wt').value = i.wt; r.querySelector('.inp-pur').value = i.pur; r.querySelector('.out-fine').value = i.fine; }
+                        });
+                    } else addRow(tid);
+                };
+                loadTable('saleTable', bill.sale); loadTable('jamaTable', bill.jama); calcAll(); switchView('home');
+            }
+        }
+ 
+        async function shareInvoicePDF(id) {
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const bill = bills.find(b => b.id == id); if(!bill) return;
+            const loader = document.getElementById('loadingOverlay'); loader.classList.add('active');
+            try {
+                preparePrintAreaDOM(bill); const printArea = document.getElementById('print-area'); printArea.style.position = 'static';
+                const canvas = await html2canvas(printArea, { scale: 2.5, useCORS: true, logging: false }); const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                const pdfWidth = 210; const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4'); pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                const pdfBlob = pdf.output('blob'); const cleanFileName = `${bill.cust.replace(/\s+/g, '_')}_Invoice.pdf`; const file = new File([pdfBlob], cleanFileName, { type: "application/pdf" });
+                printArea.style.position = 'fixed'; loader.classList.remove('active');
+                if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `Invoice ${bill.inv}`, text: `Dear ${bill.cust}, digital invoice.` }); } 
+                else { alert("Native sharing not supported over HTTP. Please use HTTPS or download manually."); }
+            } catch (err) { console.error(err); loader.classList.remove('active'); document.getElementById('print-area').style.position = 'fixed'; alert("Error generating PDF."); }
+        }
+ 
+        function exportJSONData() {
+            try {
+                const exportDataObj = { jewelleryBills: JSON.parse(localStorage.getItem('jewelleryBills') || '[]'), jewelleryLedger: JSON.parse(localStorage.getItem('jewelleryLedger') || '[]'), jewelleryShopName: localStorage.getItem('jewelleryShopName') || '', jewelleryShopAddr: localStorage.getItem('jewelleryShopAddr') || '' };
+                const dataStr = JSON.stringify(exportDataObj, null, 2); const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Backup_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            } catch(e) { alert("Export failed: " + e.message); }
+        }
+ 
+        async function importJSONData(event) {
+            const file = event.target.files[0]; if (!file) return; const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (importedData.jewelleryBills !== undefined) localStorage.setItem('jewelleryBills', JSON.stringify(importedData.jewelleryBills));
+                    if (importedData.jewelleryLedger !== undefined) localStorage.setItem('jewelleryLedger', JSON.stringify(importedData.jewelleryLedger));
+                    if (importedData.jewelleryShopName !== undefined) { localStorage.setItem('jewelleryShopName', importedData.jewelleryShopName); document.getElementById('shopName').value = importedData.jewelleryShopName; }
+                    if (importedData.jewelleryShopAddr !== undefined) { localStorage.setItem('jewelleryShopAddr', importedData.jewelleryShopAddr); document.getElementById('shopAddr').value = importedData.jewelleryShopAddr; }
+                    
+                    await syncToSupabase();
+                    alert("Data Successfully Imported & Synced!"); loadSavedBills(); loadDashboard(); event.target.value = ''; 
+                } catch (err) { alert("Invalid JSON Backup File!"); }
+            };
+            reader.readAsText(file);
+        }
+        
+        /* REMINDER MODAL LOGIC */
+        let _reminderDueList = [];
+        function buildReminderMessage(custName, dueAmt, shopName, invNo, billDate) {
+            const shop = shopName || 'Our Shop'; const formattedAmt = Math.round(dueAmt).toLocaleString('en-IN'); const formattedDate = billDate ? new Date(billDate).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '';
+            return `Namaste ${custName} ji 🙏\n\nAapka ₹${formattedAmt} payment abhi pending hai.\nKripya apna due payment jaldi clear kar dein.\n\nInvoice: ${invNo}\nDate: ${formattedDate}\n\nDhanyavaad 🙏\n- ${shop}`;
+        }
+ 
+        function openReminderModal() {
+            document.getElementById('mainMenu').classList.remove('show'); let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const shopName = localStorage.getItem('jewelleryShopName') || '';
+            _reminderDueList = []; let totalDue = 0;
+            bills.forEach(b => {
+                let bal = (parseFloat(b.netTotal) || 0) - (parseFloat(b.paid) || 0) - (parseFloat(b.advUsed) || 0);
+                if (bal > 0) {
+                    let diffDays = 0; if (b.date) { let diff = Math.abs(new Date() - new Date(b.date)); diffDays = Math.floor(diff / (1000 * 60 * 60 * 24)); }
+                    _reminderDueList.push({ ...b, calculatedBal: bal, diffDays }); totalDue += bal;
+                }
+            });
+            _reminderDueList.sort((a, b) => b.diffDays - a.diffDays); document.getElementById('reminderTotalBadge').textContent = 'Due: ₹ ' + Math.round(totalDue).toLocaleString('en-IN');
+            const body = document.getElementById('reminderBody'); body.innerHTML = '';
+ 
+            if (_reminderDueList.length === 0) {
+                body.innerHTML = '<div class="reminder-empty">🎉 <strong>Badhiya!</strong><br>Koi pending udhaari nahi hai filhaal.</div>'; document.getElementById('btnSendAll').disabled = true;
+            } else {
+                document.getElementById('btnSendAll').disabled = false;
+                _reminderDueList.forEach((b) => {
+                    const hasPhone = b.mob && b.mob.toString().trim().length >= 10; const daysText = b.diffDays === 0 ? 'Today' : `${b.diffDays} days pending`; const phoneDisplay = hasPhone ? '📞 +91 ' + b.mob : '📵 No Number Saved';
+                    const msgEncoded = encodeURIComponent(buildReminderMessage(b.cust, b.calculatedBal, shopName, b.inv, b.date)); const waLink = hasPhone ? `https://wa.me/91${b.mob.toString().trim()}?text=${msgEncoded}` : '#';
+                    const div = document.createElement('div'); div.className = 'reminder-item';
+                    div.innerHTML = `
+                        <div class="reminder-customer"><div class="r-name">${b.cust}</div><div class="r-phone">${phoneDisplay}</div><div class="r-inv">${b.inv} | ${b.date || '—'}</div></div>
+                        <div class="reminder-right">
+                            <div class="r-days">⏱ ${daysText}</div><div class="r-amt">₹ ${Math.round(b.calculatedBal).toLocaleString('en-IN')}</div>
+                            <button class="btn-send-reminder${hasPhone ? '' : ' no-phone'}" ${hasPhone ? `onclick="window.open('${waLink}','_blank')"` : 'disabled title="No phone number"'}><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="..."></path></svg>${hasPhone ? 'WhatsApp' : 'No Number'}</button>
+                        </div>`;
+                    body.appendChild(div);
+                });
+            }
+            document.getElementById('reminderModal').classList.add('show');
+        }
+        function closeReminderModal() { document.getElementById('reminderModal').classList.remove('show'); }
+        function closeReminderModalIfOutside(e) { if (e.target === document.getElementById('reminderModal')) closeReminderModal(); }
+        function sendAllReminders() {
+            const shopName = localStorage.getItem('jewelleryShopName') || ''; const withPhone = _reminderDueList.filter(b => b.mob && b.mob.toString().trim().length >= 10);
+            if (withPhone.length === 0) { alert("No mobile numbers available!"); return; }
+            let delay = 0;
+            withPhone.forEach((b) => { setTimeout(() => { const msgEncoded = encodeURIComponent(buildReminderMessage(b.cust, b.calculatedBal, shopName, b.inv, b.date)); window.open(`https://wa.me/91${b.mob.toString().trim()}?text=${msgEncoded}`, '_blank'); }, delay); delay += 800; });
+        }
+    </script>
+</body>
+</html>
